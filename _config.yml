@@ -1,0 +1,109 @@
+title: "IT Paradise"
+email: poi@null.net
+description: >-
+  Blog Seputar IT Programming, Networking, dan Security.
+baseurl: "" # Keep empty for root domain or set to /repo-name for GitHub Pages project sites
+url: "https://makloheker.github.io"
+permalink: /blog/:title
+
+# Build settings
+markdown: kramdown
+theme: null # We will override this with custom layouts, but keeping a fallback is good
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-archives
+  - jekyll-toc
+  - jekyll-target-blank
+  - jekyll-paginate-v2
+
+# Exclude from processing
+exclude:
+  - node_modules
+  - src
+  - package.json
+  - package-lock.json
+  - README.md
+
+pagination:
+  enabled: true
+  per_page: 6
+  permalink: "/page/:num/"
+  sort_reverse: true
+
+# Konfigurasi Archives (Otomatis bikin halaman tag/kategori)
+jekyll-archives:
+  enabled:
+    - categories
+    - tags
+  layout: archive # Anda perlu buat file _layouts/archive.html nanti
+  permalinks:
+    category: "/category/:name/"
+    tag: "/tag/:name/"
+
+target_blank:
+  rel: "noopener noreferrer" # Security standard
+
+toc:
+  min_header: 2
+  max_header: 4
+
+# ==========================================
+# 1. CONFIGURATION: DEFAULTS (Nilai Otomatis)
+# ==========================================
+# Ini memaksa setiap Postingan baru otomatis punya layout: post
+
+# ==========================================
+# 2. CONFIGURATION: JEKYLL ADMIN (Tampilan Form)
+# ==========================================
+jekyll_admin:
+  hidden_links:
+    - datafiles
+    - staticfiles
+    - configuration
+
+  content_types:
+    posts:
+      # Definisi Field yang muncul di Panel Admin sebelah kanan
+      front_matter:
+        # A. LAYOUT (Otomatis terisi 'post' tapi disembunyikan biar ga dirubah)
+        layout:
+          type: string
+          value: post
+          hidden: true
+
+        # B. IMAGE (Thumbnail CCTV)
+        image:
+          type: file
+          label: "Evidence Image (CCTV)"
+          value: "/assets/img/blog/" # Folder default saat buka file picker
+
+        # C. CATEGORIES (Folder Path)
+        categories:
+          type: array
+          label: "Directories (Categories)"
+          # Tips: Masukkan kategori manual di admin panel nanti
+
+        # D. TAGS (Metadata)
+        tags:
+          type: array
+          label: "System Tags"
+
+        # E. DATE (Opsional, karena filename sudah ada tanggal)
+        date:
+          type: datetime
+          label: "Log Date"
+
+collections:
+  projects:
+    output: true
+    permalink: /project/:path/
+
+  materi:
+    output: true
+    permalink: /materi/:path/ # <--- GUNAKAN INI (Sangat Powerful)
+
+  latihan:
+    output: true
+    permalink: /latihan/:path/

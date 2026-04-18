@@ -1,0 +1,92 @@
+<section class="mt-16 pt-8 border-t border-cyber-primary/30">
+	<div class="flex items-center gap-2 mb-6">
+		<div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+		<h3 class="text-xl font-bold font-mono text-cyber-primary">// COMMS_CHANNEL</h3>
+		<span class="text-xs text-slate-500 font-mono ml-auto">STATUS: OPEN</span>
+	</div>
+
+	<div class="giscus-container bg-white/50 dark:bg-black/20 p-4 rounded-lg border border-slate-300 dark:border-cyber-primary/20 shadow-inner">
+		<div class="giscus"></div>
+	</div>
+</section>
+
+<script>
+	const themeDark = "transparent_dark";
+	const themeLight = "light";
+
+	// === PERBAIKAN DI SINI ===
+	// Fungsi ini sekarang lebih pintar. Dia tidak menunggu class HTML berubah,
+	// tapi langsung mengecek 'Buku Catatan' browser (Local Storage).
+	function getGiscusTheme() {
+		// 1. Cek Local Storage dulu (Paling Prioritas)
+		if (localStorage.getItem("color-theme") === "dark") {
+			return themeDark;
+		}
+		if (localStorage.getItem("color-theme") === "light") {
+			return themeLight;
+		}
+
+		// 2. Jika Local Storage kosong, cek settingan Laptop/HP (System Preference)
+		if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+			return themeDark;
+		}
+
+		// 3. Fallback terakhir: Cek class HTML (Jaga-jaga)
+		return document.documentElement.classList.contains("dark") ? themeDark : themeLight;
+	}
+
+	function loadGiscus() {
+		const script = document.createElement("script");
+		script.src = "https://giscus.app/client.js";
+
+		// --- DATA REPO ANDA (Pastikan sudah benar) ---
+		script.setAttribute("data-repo", "makloheker/blog-comments");
+		script.setAttribute("data-repo-id", "R_kgDONk...");
+		script.setAttribute("data-category", "Announcements");
+		script.setAttribute("data-category-id", "DIC_kwDONk...");
+		// ---------------------------------------------
+
+		script.setAttribute("data-mapping", "pathname");
+		script.setAttribute("data-strict", "0");
+		script.setAttribute("data-reactions-enabled", "1");
+		script.setAttribute("data-emit-metadata", "0");
+		script.setAttribute("data-input-position", "top");
+		script.setAttribute("data-lang", "en");
+		script.setAttribute("crossorigin", "anonymous");
+		script.async = true;
+
+		// Load tema yang BENAR berdasarkan Local Storage
+		script.setAttribute("data-theme", getGiscusTheme());
+
+		const giscusDiv = document.querySelector(".giscus");
+		if (giscusDiv) {
+			giscusDiv.innerHTML = "";
+			giscusDiv.appendChild(script);
+		}
+	}
+
+	// Jalankan segera
+	loadGiscus();
+
+	// Logic Ganti Tema Real-time (Saat tombol diklik)
+	const toggleBtn = document.getElementById("theme-toggle");
+	if (toggleBtn) {
+		toggleBtn.addEventListener("click", function () {
+			setTimeout(() => {
+				// Saat tombol diklik, kita cek lagi logic getGiscusTheme
+				// Karena saat klik, localStorage biasanya sudah diupdate oleh script utama
+				const newTheme = document.documentElement.classList.contains("dark") ? themeDark : themeLight;
+
+				const iframe = document.querySelector("iframe.giscus-frame");
+				if (iframe) {
+					iframe.contentWindow.postMessage(
+						{
+							giscus: { setConfig: { theme: newTheme } },
+						},
+						"https://giscus.app"
+					);
+				}
+			}, 100);
+		});
+	}
+</script>

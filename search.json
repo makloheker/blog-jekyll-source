@@ -1,0 +1,39 @@
+---
+layout: null
+permalink: /search.json
+---
+[
+  {% for post in site.posts %}
+    {
+      "title": "{{ post.title | escape }}",
+      "url": "{{ post.url | relative_url }}",
+      "category": "BLOG_LOG",
+      "date": "{{ post.date | date: '%Y-%m-%d' }}"
+    }
+    {% unless forloop.last %},{% endunless %}
+  {% endfor %}
+
+  {% if site.materi.size > 0 %},{% endif %}
+
+  {% for post in site.materi %}
+    {
+      "title": "{{ post.title | escape }}",
+      "url": "{{ post.url | relative_url }}",
+      "category": "MATERI_DB",
+      "date": "{{ post.date | date: '%Y-%m-%d' }}"
+    }
+    {% unless forloop.last %},{% endunless %}
+  {% endfor %}
+
+  {% if site.latihan.size > 0 %},{% endif %}
+
+  {% for post in site.latihan %}
+    {
+      "title": "{{ post.title | escape }}",
+      "url": "{{ post.url | relative_url }}",
+      "category": "TRAINING",
+      "date": "{{ post.date | date: '%Y-%m-%d' }}"
+    }
+    {% unless forloop.last %},{% endunless %}
+  {% endfor %}
+]

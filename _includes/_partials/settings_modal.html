@@ -1,0 +1,49 @@
+<div id="settings-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity">
+	<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-6 w-full max-w-sm shadow-2xl relative transition-colors duration-300">
+		<h3 class="font-bold text-slate-800 dark:text-white text-lg mb-4 font-mono border-b border-slate-100 dark:border-slate-800 pb-2">AI CONFIGURATION</h3>
+
+		<div class="space-y-4">
+			<div>
+				<label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">PROVIDER</label>
+				<select
+					id="ai-provider"
+					onchange="updateModelOptions()"
+					class="w-full bg-slate-50 dark:bg-black border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white p-2 rounded text-sm font-mono focus:ring-2 focus:ring-blue-500 dark:focus:ring-cyan-400 outline-none transition-colors"
+				>
+					<option value="gemini">Google Gemini</option>
+					<option value="openai">OpenAI</option>
+					<option value="deepseek">DeepSeek</option>
+				</select>
+			</div>
+
+			<div>
+				<label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">MODEL VERSION</label>
+				<select
+					id="ai-model"
+					class="w-full bg-slate-50 dark:bg-black border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white p-2 rounded text-sm font-mono focus:ring-2 focus:ring-blue-500 dark:focus:ring-cyan-400 outline-none transition-colors"
+				></select>
+			</div>
+
+			<div>
+				<label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">API KEY</label>
+				<input
+					type="password"
+					id="api-key-input"
+					placeholder="Paste Key Here..."
+					class="w-full bg-slate-50 dark:bg-black border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white p-2 rounded text-sm font-mono focus:ring-2 focus:ring-blue-500 dark:focus:ring-cyan-400 outline-none transition-colors placeholder:text-slate-400"
+				/>
+			</div>
+
+			<div class="flex justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 mt-2">
+				<button onclick="toggleSettings()" class="px-4 py-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white text-sm font-mono transition-colors">CANCEL</button>
+
+				<button
+					onclick="saveSettings()"
+					class="px-4 py-2 bg-blue-600 hover:bg-blue-500 dark:bg-cyan-500 dark:hover:bg-cyan-400 text-white dark:text-black rounded text-sm font-bold font-mono transition-all shadow-lg shadow-blue-500/20 dark:shadow-cyan-500/20 active:scale-95"
+				>
+					SAVE CONFIG
+				</button>
+			</div>
+		</div>
+	</div>
+</div>

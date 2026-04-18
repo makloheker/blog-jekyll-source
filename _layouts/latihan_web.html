@@ -1,0 +1,280 @@
+---
+layout: default
+---
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.7/ace.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.7/ext-language_tools.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css" />
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+
+<textarea id="files-data" style="display: none">
+{% if page.files %}
+{{ page.files | jsonify | escape }}
+{% else %}
+[{ "name": "index.html", "content": {{ page.default_code | jsonify | escape }} }, { "name": "style.css", "content": "/* Tambahkan CSS di sini */" }, { "name": "script.js", "content": "// Tambahkan JS di sini" }]
+{% endif %}
+</textarea>
+
+<textarea id="validation-logic" style="display: none">{{ page.validation_code | escape }}</textarea>
+
+<textarea id="mission-data" style="display: none">{"title": "{{ page.title | escape }}", "checklist": {{ page.checklist | jsonify | escape }}}</textarea>
+<input type="hidden" id="lang-id" value="html" />
+<input type="hidden" id="workspace-type" value="web" />
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 h-[calc(100vh-100px)] flex flex-col">
+	<div class="mb-4 pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-end gap-4">
+		<div class="flex-1">
+			<div class="text-[10px] font-mono text-slate-500 mb-1 flex items-center gap-2 uppercase tracking-widest"><span>WEB WORKSPACE</span> / <span>{{ page.sub_kategori }}</span></div>
+			<h1 class="text-2xl font-bold text-slate-900 dark:text-white font-mono leading-tight">{{ page.title }}</h1>
+		</div>
+		<div class="flex gap-2">
+			<button onclick="runWeb()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded text-sm font-bold transition-colors" id="btn-run-code">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-fill" viewBox="0 0 16 16">
+					<path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393" />
+				</svg>
+				RUN PREVIEW
+			</button>
+
+			<button onclick="resetCode()" class="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded transition-colors" title="Reset Code" id="btn-reset-code">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
+					<path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z" />
+					<path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466" />
+				</svg>
+			</button>
+
+			<button onclick="toggleSettings()" class="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded transition-colors" title="AI Settings" id="btn-ai-config">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear" viewBox="0 0 16 16">
+					<path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
+					<path
+						d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"
+					/>
+				</svg>
+			</button>
+
+			<button onclick="toggleDetachMode()" class="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded transition-colors" title="Full Screen Mode">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-fullscreen" viewBox="0 0 16 16">
+					<path
+						d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5M.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5"
+					/>
+				</svg>
+			</button>
+
+			<button
+				id="btn-toggle-console"
+				onclick="toggleConsole()"
+				class="p-2 text-slate-300 bg-slate-800 border border-slate-700 hover:bg-slate-700 rounded text-xs font-mono flex items-center gap-2 transition-colors"
+			>
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-terminal" viewBox="0 0 16 16">
+					<path d="M6 9a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3A.5.5 0 0 1 6 9M3.854 4.146a.5.5 0 1 0-.708.708L4.793 6.5 3.146 8.146a.5.5 0 1 0 .708.708l2-2a.5.5 0 0 0 0-.708z" />
+					<path d="M2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" />
+				</svg>
+				CONSOLE
+			</button>
+		</div>
+	</div>
+
+	<div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+		<div class="lg:col-span-8 flex flex-col gap-4 h-screen overflow-y-auto custom-scrollbar pr-2">
+			<div
+				id="detached-placeholder"
+				class="hidden h-full flex-col items-center justify-center border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-[#0f172a] text-center p-10 min-h-[600px] shadow-inner"
+			>
+				<div class="animate-bounce text-6xl mb-4">🚀</div>
+				<h2 class="text-2xl font-bold text-slate-700 dark:text-white mb-2">Mode Fokus Aktif</h2>
+				<p class="text-slate-500 dark:text-slate-400 max-w-md mb-6">
+					Editor dan Preview sedang dibuka di jendela terpisah. Anda bisa menggunakan layar kedua untuk coding, sementara layar ini tetap memantau Misi & AI Mentor.
+				</p>
+				<button onclick="toggleDetachMode()" class="px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-full shadow-lg transition-transform hover:scale-105">Kembali ke Sini</button>
+			</div>
+			<div
+				class="flex-1 flex flex-col min-h-[500px] border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-[#020617] shadow-lg transition-colors duration-300 relative"
+				id="code-editor"
+			>
+				<div class="flex items-center px-0 bg-slate-50 dark:bg-[#050505] border-b border-slate-200 dark:border-slate-800 h-9 flex-none">
+					{% unless page.single_file %}
+					<div
+						class="px-4 h-full flex items-center gap-2 bg-white dark:bg-[#020617] border-r border-slate-200 dark:border-slate-800 border-t-2 border-t-blue-500 dark:border-t-green-500 min-w-[150px]"
+					>
+						<span id="active-filename" class="text-xs font-mono font-bold text-slate-700 dark:text-green-400">loading...</span>
+					</div>
+					{% endunless %}
+					<div class="flex-1 h-full bg-slate-50 dark:bg-[#0a0a0a] flex items-center justify-end px-3">
+						<span class="text-[10px] text-slate-400 font-mono">ACE EDITOR</span>
+					</div>
+				</div>
+
+				<div class="flex-1 flex relative">
+					{% unless page.single_file %}
+					<div class="w-40 flex-none flex flex-col border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#050505] transition-all hidden md:flex">
+						<div class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#0a0a0a]">
+							<span class="text-[10px] font-bold tracking-widest text-slate-500 dark:text-slate-400 font-mono">EXPLORER</span>
+						</div>
+						<div id="file-list" class="flex-1 overflow-y-auto py-2 custom-scrollbar"></div>
+					</div>
+					{% endunless %}
+
+					<div id="editor" class="flex-1 text-base relative bg-white dark:bg-[#020617]"></div>
+				</div>
+			</div>
+
+			<div
+				class="h-[500px] flex-none flex flex-col border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-[#020617] shadow-lg transition-colors duration-300"
+				id="preview-frame-container"
+			>
+				<div class="flex-none flex flex-col border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#0f172a] transition-colors duration-300">
+					<div class="flex items-center px-2 pt-2 gap-2">
+						<div
+							class="flex items-center gap-2 px-3 py-1.5 rounded-t-lg shadow-sm min-w-[140px] relative group transition-colors duration-300 bg-white border-t border-l border-r border-slate-200 dark:bg-[#020617] dark:border-slate-700"
+						>
+							<span class="text-xs grayscale opacity-70 group-hover:grayscale-0 transition-all">🌎</span>
+							<span id="browser-title" class="text-[11px] font-sans font-bold truncate max-w-[150px] select-none text-slate-700 dark:text-slate-200">Loading...</span>
+							<span class="ml-auto text-[10px] cursor-pointer hover:text-red-500 text-slate-400">✕</span>
+							<div class="absolute top-0 left-0 w-full h-[2px] rounded-t-lg bg-blue-500 dark:bg-green-500"></div>
+						</div>
+						<div class="p-1 rounded cursor-not-allowed text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10">
+							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14" /></svg>
+						</div>
+					</div>
+
+					<div class="px-2 py-1.5 flex items-center gap-2 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#020617]">
+						<div class="flex gap-1 text-slate-400 dark:text-slate-500">
+							<button class="p-1 rounded hover:bg-slate-100 dark:hover:bg-white/10 cursor-not-allowed">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" /></svg>
+							</button>
+							<button class="p-1 rounded hover:bg-slate-100 dark:hover:bg-white/10 cursor-not-allowed">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6" /></svg>
+							</button>
+
+							<button
+								onclick="runWeb()"
+								class="p-1 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-green-400 transition-colors"
+								title="Reload Frame"
+							>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+								</svg>
+							</button>
+						</div>
+						<div
+							class="flex-1 rounded-full px-3 py-1 border flex items-center gap-2 transition-colors duration-300 shadow-inner group bg-slate-100 border-slate-200 focus-within:border-blue-400 dark:bg-[#0f172a] dark:border-slate-700 dark:focus-within:border-green-500"
+						>
+							<span class="text-[10px] text-green-600 dark:text-green-500">
+								<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+									<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+									<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+								</svg>
+							</span>
+							<span id="browser-url" class="text-[11px] font-mono w-full bg-transparent border-none focus:outline-none truncate text-slate-600 dark:text-green-400">localhost:8080/index.html</span>
+						</div>
+						<div class="p-1 text-slate-400 dark:text-slate-500">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+								<circle cx="12" cy="12" r="2"></circle>
+								<circle cx="12" cy="5" r="2"></circle>
+								<circle cx="12" cy="19" r="2"></circle>
+							</svg>
+						</div>
+					</div>
+				</div>
+				<iframe id="preview-frame" class="w-full h-full border-none bg-white flex-1"></iframe>
+			</div>
+
+			<div
+				id="console-wrapper"
+				class="hidden fixed bottom-0 left-0 w-full h-48 bg-[#0f172a] border-t border-slate-700 z-50 flex flex-col font-mono text-sm transition-all duration-300 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]"
+			>
+				<div class="flex items-center justify-between px-4 py-2 bg-[#1e293b] border-b border-slate-700 select-none">
+					<div class="flex items-center gap-2 text-slate-300 font-bold tracking-wide text-xs">
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-terminal text-blue-400" viewBox="0 0 16 16">
+							<path d="M6 9a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3A.5.5 0 0 1 6 9M3.854 4.146a.5.5 0 1 0-.708.708L4.793 6.5 3.146 8.146a.5.5 0 1 0 .708.708l2-2a.5.5 0 0 0 0-.708z" />
+							<path d="M2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" />
+						</svg>
+						VIRTUAL CONSOLE
+					</div>
+
+					<div class="flex items-center gap-1">
+						<button onclick="clearConsole()" class="p-1 text-slate-400 hover:text-red-400 hover:bg-slate-700/50 rounded transition-colors" title="Clear Console">
+							<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-x" viewBox="0 0 16 16">
+								<path
+									d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"
+								/>
+							</svg>
+						</button>
+
+						<button onclick="toggleConsole(false)" class="p-1 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded transition-colors" title="Hide Console">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-dash-lg" viewBox="0 0 16 16">
+								<path fill-rule="evenodd" d="M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8" />
+							</svg>
+						</button>
+					</div>
+				</div>
+
+				<div id="virtual-console" class="flex-1 overflow-y-auto p-3 space-y-1 text-slate-300 custom-scrollbar text-xs font-mono">
+					<div class="text-slate-500 italic opacity-50">> Console ready...</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="lg:col-span-4 flex flex-col gap-4 h-full overflow-y-auto custom-scrollbar min-w-0 w-full">
+			{% include _partials/ai_mentor_panel.html %} {% include _partials/checklist_panel.html %}
+
+			<div class="flex-1 p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e1e1e] shadow-sm min-w-0" id="mission-instruction">
+				<strong class="text-slate-900 dark:text-white block mb-4 border-b border-slate-200 dark:border-white/10 pb-2 text-xs font-mono tracking-widest text-slate-500">INSTRUCTIONS:</strong>
+
+				<div id="instruction-area" class="prose prose-sm dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 break-words overflow-hidden">{{ content }}</div>
+
+				<style>
+					/* Ukuran font instruksi diperkecil */
+					#instruction-area {
+						font-size: 13px !important; /* Diperkecil */
+					}
+					#instruction-area p,
+					#instruction-area li {
+						margin-bottom: 0.8em;
+						line-height: 1.6;
+					}
+					/* Styling Code Snippet dalam teks */
+					#instruction-area code {
+						background-color: rgba(59, 130, 246, 0.1);
+						color: #2563eb;
+						padding: 1px 5px;
+						border-radius: 4px;
+						font-family: "Menlo", monospace;
+						font-size: 0.9em; /* Relatif lebih kecil lagi */
+						line-height: 1.5;
+						display: inline-block;
+						margin: 1px 0;
+						white-space: pre-wrap;
+						word-break: break-all;
+					}
+					.dark #instruction-area code {
+						background-color: rgba(59, 130, 246, 0.15);
+						color: #60a5fa;
+					}
+					/* Judul H1/H2/H3 dalam instruksi juga diperkecil */
+					#instruction-area h1,
+					#instruction-area h2,
+					#instruction-area h3 {
+						font-size: 1.1em;
+						margin-top: 1.5em;
+						margin-bottom: 0.5em;
+					}
+				</style>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% include _partials/settings_modal.html %}
+<div class="h-[300px]"></div>
+<script src="/assets/js/latihan-core.js"></script>
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+		initEditor("html");
+		// Auto run setelah 1 detik
+		setTimeout(runWeb, 1000);
+	});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>

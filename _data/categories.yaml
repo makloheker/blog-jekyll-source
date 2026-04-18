@@ -1,0 +1,25 @@
+programming:
+  - title: Python
+    desc: The primary language for scripting and automation in security.
+  - title: HTML
+    desc: Structure of the web. Essential for web exploitation.
+  - title: CSS
+    desc: Styling the web. Understanding layouts helps finding UI bugs.
+  - title: JavaScript
+    desc: Client-side logic. Critical for XSS and DOM manipulation.
+
+security:
+  - title: What is CyberSec?
+    desc: Protecting systems, networks, and programs from digital attacks.
+  - title: Threats & Vulns
+    desc: Understanding the difference between risks, threats, and vulnerabilities.
+  - title: Social Engineering
+    desc: Hacking the human. Phishing, pretexting, and manipulation.
+
+networking:
+  - title: Basic Networking
+    desc: How computers communicate over a medium.
+  - title: IP & Subnetting
+    desc: Addressing in networks. IPv4, IPv6, and CIDR notation.
+  - title: OSI / TCP-IP
+    desc: The 7 layers of the OSI model vs the 4 layers of TCP/IP.

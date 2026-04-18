@@ -1,0 +1,485 @@
+@import "tailwindcss";
+
+/* 1. AKTIFKAN DARK MODE MANUAL (Wajib untuk v4) */
+@variant dark (&:where(.dark, .dark *));
+
+/* 2. DETEKSI FILE JEKYLL */
+@source "../_layouts/**/*.html";
+@source "../_includes/**/*.html";
+@source "../_posts/**/*.md";
+@source "../index.html";
+@source "../**/*.html";
+@source "../**/*.md";
+
+/* 3. TEMA (Terjemahan dari tailwind.config.js Anda) */
+@theme {
+	--font-mono: "JetBrains Mono", monospace;
+
+	/* Palette Warna Cyber */
+	--color-cyber-base: #0f172a;
+	--color-cyber-light: #f1f5f9;
+	--color-cyber-primary: #0ea5e9;
+	--color-cyber-glow: #38bdf8;
+	--color-cyber-darkacc: #020617;
+
+	/* Shadow Neon */
+	--shadow-neon: 0 0 5px var(--color-cyber-primary), 0 0 20px var(--color-cyber-glow);
+	--shadow-neon-sm: 0 0 2px var(--color-cyber-primary), 0 0 10px var(--color-cyber-primary);
+
+	/* Animasi */
+	--animate-pulse-fast: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+	--animate-scanline: scanline 8s linear infinite;
+
+	@keyframes scanline {
+		0% {
+			transform: translateY(-100%);
+		}
+		100% {
+			transform: translateY(100%);
+		}
+	}
+}
+
+/* 4. UTILITIES CUSTOM (Efek Pasir & Grid) */
+@layer utilities {
+	/* === GRID BACKGROUND === */
+	/* Sama persis seperti di post.html: Kotak-kotak biru transparan */
+	@keyframes glitch-chromatic {
+		/* FASE 1: NORMAL (Diam) - 0% sampai 90% */
+		0%,
+		90% {
+			transform: translate(0, 0) scale(1);
+			filter: drop-shadow(0 0 0 transparent) brightness(1) contrast(1);
+			opacity: 1;
+		}
+
+		/* FASE 2: RGB SHIFT HALUS (Merah geser kiri) */
+		92% {
+			transform: translate(-2px, 0) scale(1.01);
+			/* Bayangan Merah di Kanan, Brightness naik dikit */
+			filter: drop-shadow(2px 0 0 rgba(255, 0, 0, 0.5)) brightness(1.2);
+		}
+
+		/* FASE 3: RGB SHIFT HALUS (Biru/Cyan geser kanan) + FLASH */
+		94% {
+			transform: translate(2px, 0) scale(1.02);
+			/* Bayangan Cyan di Kiri, Contrast naik tajam (Efek Flash) */
+			filter: drop-shadow(-2px 0 0 rgba(0, 255, 255, 0.5)) brightness(1.3) contrast(1.5);
+		}
+
+		/* FASE 4: INVERT SEDIKIT (Glitch Digital) */
+		96% {
+			transform: translate(0, 0) scale(1);
+			/* Invert sedikit saja biar kerasa "digital error", bukan negative film */
+			filter: invert(0.2) brightness(1.1);
+		}
+
+		/* KEMBALI NORMAL */
+		100% {
+			transform: translate(0, 0) scale(1);
+			filter: drop-shadow(0 0 0 transparent) brightness(1);
+		}
+	}
+
+	/* TERAPKAN KE GAMBAR */
+	.glitch-auto img {
+		/* Durasi 5 detik (4.5 detik diam, 0.5 detik glitch) */
+		animation: glitch-chromatic 5s infinite cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		will-change: transform, filter;
+	}
+	.bg-grid {
+		background-size: 40px 40px;
+		background-image: linear-gradient(to right, rgba(14, 165, 233, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(14, 165, 233, 0.1) 1px, transparent 1px);
+	}
+
+	/* === EFEK PASIR / SCANLINE === */
+	/* Logic: Menggunakan pseudo-element yang fixed memenuhi layar */
+	.scanline {
+		position: relative;
+	}
+
+	.scanline::before {
+		content: " ";
+		display: block;
+		position: fixed;
+		inset: 0; /* Full screen: top, right, bottom, left = 0 */
+
+		/* GRADIENT EFEK PASIR (Copy-paste dari post.html) */
+		background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+
+		background-size: 100% 2px, 3px 100%;
+		pointer-events: none; /* Agar tidak menghalangi klik mouse */
+		z-index: 50; /* Layer di atas konten */
+	}
+	/* UTILITY BARU: SKELETON LOADER */
+	.img-skeleton {
+		background: #1e293b; /* Warna dasar (Slate-800) */
+		background-image: linear-gradient(to right, #1e293b 0%, #334155 20%, #1e293b 40%, #1e293b 100%);
+		background-repeat: no-repeat;
+		background-size: 1000px 100%;
+		animation: var(--animate-shimmer);
+	}
+
+	/* UTILITY BARU: CSS UNTUK GAMBAR DI DALAM POSTINGAN */
+	/* Ini memaksa gambar markdown agar seragam */
+	.prose img {
+		max-height: 500px; /* Batasi tinggi maksimal agar tidak memanjang ke bawah */
+		width: auto; /* Lebar menyesuaikan rasio */
+		margin: 2rem auto; /* Center gambar */
+		border-radius: 0.5rem;
+		box-shadow: var(--shadow-neon-sm);
+		border: 1px solid rgba(14, 165, 233, 0.3);
+	}
+	.prose h1,
+	.prose h2,
+	.prose h3,
+	.prose h4 {
+		font-family: "JetBrains Mono", monospace;
+		font-weight: 700;
+		margin-top: 2rem;
+		margin-bottom: 1rem;
+		line-height: 1.3;
+	}
+
+	/* Style Khusus H1 (Judul Besar di dalam artikel) */
+	.prose h1 {
+		font-size: 2.25rem;
+		color: var(--color-cyber-primary);
+		text-shadow: 0 0 5px rgba(14, 165, 233, 0.5);
+	}
+
+	/* === PERBAIKAN DI SINI (H2) === */
+	.prose h2 {
+		font-size: 1.875rem;
+
+		/* 1. Default (Light Mode) -> Pakai Warna Gelap (Slate 800) */
+		color: #1e293b;
+
+		border-bottom: 1px solid rgba(14, 165, 233, 0.3);
+		padding-bottom: 0.5rem;
+	}
+
+	/* 2. Override untuk Dark Mode -> Pakai Warna Terang/Putih */
+	:is(.dark) .prose h2 {
+		color: #f1f5f9;
+	}
+
+	/* === PERBAIKAN DI SINI (H3) === */
+	.prose h3 {
+		font-size: 1.5rem;
+
+		/* Default (Light Mode) -> Biru agak gelap biar terbaca */
+		color: #0284c7;
+	}
+
+	/* Dark Mode -> Biru Neon Terang */
+	:is(.dark) .prose h3 {
+		color: var(--color-cyber-glow);
+	}
+
+	/* Style Paragraf */
+	.prose p {
+		margin-bottom: 1.5rem;
+		line-height: 1.7; /* Agar enak dibaca */
+		color: #334155; /* Slate-700 */
+	}
+	:is(.dark) .prose p {
+		color: #94a3b8; /* Slate-400 */
+	}
+
+	/* Style List (Bulleted / Numbered) */
+	.prose ul {
+		list-style-type: disc;
+		padding-left: 1.5rem;
+		margin-bottom: 1.5rem;
+	}
+	.prose ol {
+		list-style-type: decimal;
+		padding-left: 1.5rem;
+		margin-bottom: 1.5rem;
+	}
+	.prose li {
+		margin-bottom: 0.5rem;
+	}
+	/* Ubah warna bullet point jadi biru */
+	.prose li::marker {
+		color: var(--color-cyber-primary);
+	}
+
+	/* Style Link di dalam artikel */
+	.prose a {
+		color: var(--color-cyber-primary);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.prose a:hover {
+		color: var(--color-cyber-glow);
+		text-shadow: 0 0 5px var(--color-cyber-primary);
+	}
+
+	/* === 2. PERBAIKAN TOC (DAFTAR ISI) === */
+	/* Target elemen hasil generate jekyll-toc */
+
+	#toc-container ul {
+		list-style: none; /* Hilangkan bullet bawaan */
+		padding-left: 0;
+		margin: 0;
+	}
+
+	#toc-container li {
+		margin-bottom: 0.5rem;
+		font-family: "JetBrains Mono", monospace;
+		font-size: 0.85rem;
+	}
+
+	/* Level indentasi untuk H3 (anak dari H2) */
+	#toc-container ul ul {
+		padding-left: 1rem;
+		margin-top: 0.5rem;
+		border-left: 1px solid rgba(14, 165, 233, 0.2);
+	}
+
+	#toc-container a {
+		text-decoration: none;
+		color: #64748b; /* Slate-500 (Default) */
+		transition: all 0.2s;
+		display: block;
+	}
+
+	/* Hover Effect: Nyala Biru */
+	#toc-container a:hover {
+		color: var(--color-cyber-primary);
+		text-shadow: 0 0 5px var(--color-cyber-primary);
+		padding-left: 4px; /* Geser dikit saat hover */
+	}
+
+	/* Active State (Jika didukung JS nanti) */
+	#toc-container a::before {
+		content: "> ";
+		color: var(--color-cyber-primary);
+		opacity: 0;
+		margin-right: 2px;
+		transition: opacity 0.2s;
+	}
+
+	#toc-container a:hover::before {
+		opacity: 1;
+	}
+	/* =========================================
+     1. CONTAINER CODE BLOCK (DUAL THEME)
+     ========================================= */
+	.prose pre {
+		/* --- LIGHT MODE (Dokumen Bersih) --- */
+		background-color: #f8fafc !important; /* Slate-50 */
+		color: #24292e; /* Hitam Ink */
+		border: 1px solid #e2e8f0; /* Border Abu Terang */
+		border-radius: 0.5rem;
+		padding: 0;
+		overflow: hidden;
+		position: relative;
+		box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+	}
+
+	/* --- DARK MODE (Hacker Terminal) --- */
+	:is(.dark) .prose pre {
+		background-color: #0d1117 !important; /* Hitam Pekat */
+		color: #c9d1d9; /* Abu Terang */
+		border: 1px solid #30363d; /* Border Gelap */
+		box-shadow: 0 0 15px rgba(14, 165, 233, 0.1); /* Glow Biru Tipis */
+	}
+
+	/* Hapus backtick bawaan */
+	.prose :where(code):not(:where([class~="not-prose"] *))::before,
+	.prose :where(code):not(:where([class~="not-prose"] *))::after {
+		content: "" !important;
+	}
+
+	/* Reset code di dalam pre */
+	.prose pre code {
+		background-color: transparent;
+		color: inherit;
+		border: none;
+		padding: 1.25rem;
+		font-size: 0.875em;
+		line-height: 1.7;
+		font-family: "JetBrains Mono", monospace;
+		display: block;
+		overflow-x: auto;
+	}
+
+	/* =========================================
+     2. INLINE CODE (Contoh: `npm install`)
+     ========================================= */
+	.prose :not(pre) > code {
+		/* Light */
+		background-color: #f1f5f9;
+		color: #db2777; /* Pink Gelap */
+		padding: 0.2rem 0.4rem;
+		border-radius: 0.25rem;
+		font-weight: 600;
+		border: 1px solid #cbd5e1;
+	}
+
+	/* Dark */
+	:is(.dark) .prose :not(pre) > code {
+		background-color: rgba(14, 165, 233, 0.15);
+		color: #38bdf8; /* Biru Neon */
+		border: 1px solid rgba(14, 165, 233, 0.3);
+	}
+
+	/* =========================================
+     3. SYNTAX HIGHLIGHTING (WARNA-WARNI KODE)
+     ========================================= */
+
+	/* --- A. LIGHT MODE COLORS (Kontras Tinggi) --- */
+	/* Comment (Abu Miring) */
+	.highlight .c,
+	.highlight .cm,
+	.highlight .cp,
+	.highlight .c1,
+	.highlight .cs {
+		color: #6a737d;
+		font-style: italic;
+	}
+
+	/* Keyword (Merah/Ungu) - function, if, var */
+	.highlight .k,
+	.highlight .kd,
+	.highlight .kp,
+	.highlight .kr,
+	.highlight .kt {
+		color: #d73a49;
+		font-weight: bold;
+	}
+
+	/* String (Biru Tua) - "halo" */
+	.highlight .s,
+	.highlight .sb,
+	.highlight .sc,
+	.highlight .dl,
+	.highlight .sd,
+	.highlight .s2,
+	.highlight .se,
+	.highlight .sh,
+	.highlight .si,
+	.highlight .sx,
+	.highlight .sr,
+	.highlight .s1,
+	.highlight .ss {
+		color: #032f62;
+	}
+
+	/* Function (Ungu) */
+	.highlight .nf,
+	.highlight .fm {
+		color: #6f42c1;
+		font-weight: bold;
+	}
+
+	/* Variable / Attribute (Oranye) */
+	.highlight .na,
+	.highlight .nv,
+	.highlight .vc,
+	.highlight .vg,
+	.highlight .vi {
+		color: #e36209;
+	}
+
+	/* Tag HTML (Hijau Tua) */
+	.highlight .nt {
+		color: #22863a;
+	}
+
+	/* Number (Biru) */
+	.highlight .m,
+	.highlight .mb,
+	.highlight .mf,
+	.highlight .mh,
+	.highlight .mi,
+	.highlight .mo {
+		color: #005cc5;
+	}
+
+	/* --- B. DARK MODE COLORS (Neon Cyber) --- */
+
+	/* Comment */
+	:is(.dark) .highlight .c,
+	:is(.dark) .highlight .cm,
+	:is(.dark) .highlight .cp,
+	:is(.dark) .highlight .c1 {
+		color: #8b949e;
+	}
+
+	/* Keyword (Pink Neon) */
+	:is(.dark) .highlight .k,
+	:is(.dark) .highlight .kd,
+	:is(.dark) .highlight .kp,
+	:is(.dark) .highlight .kr,
+	:is(.dark) .highlight .kt {
+		color: #ff7b72;
+	}
+
+	/* String (Biru Langit) */
+	:is(.dark) .highlight .s,
+	:is(.dark) .highlight .sb,
+	:is(.dark) .highlight .sc,
+	:is(.dark) .highlight .dl,
+	:is(.dark) .highlight .sd,
+	:is(.dark) .highlight .s2,
+	:is(.dark) .highlight .se,
+	:is(.dark) .highlight .sh,
+	:is(.dark) .highlight .si,
+	:is(.dark) .highlight .sx,
+	:is(.dark) .highlight .sr,
+	:is(.dark) .highlight .s1,
+	:is(.dark) .highlight .ss {
+		color: #a5d6ff;
+	}
+
+	/* Function (Ungu Terang) */
+	:is(.dark) .highlight .nf,
+	:is(.dark) .highlight .fm {
+		color: #d2a8ff;
+	}
+
+	/* Variable (Putih) */
+	:is(.dark) .highlight .na,
+	:is(.dark) .highlight .nv,
+	:is(.dark) .highlight .vc,
+	:is(.dark) .highlight .vg,
+	:is(.dark) .highlight .vi {
+		color: #79c0ff;
+	}
+
+	/* Tag HTML (Hijau Neon) */
+	:is(.dark) .highlight .nt {
+		color: #7ee787;
+	}
+
+	/* Number (Biru) */
+	:is(.dark) .highlight .m,
+	:is(.dark) .highlight .mb,
+	:is(.dark) .highlight .mf,
+	:is(.dark) .highlight .mh,
+	:is(.dark) .highlight .mi {
+		color: #79c0ff;
+	}
+}
+
+/* 5. SCROLLBAR */
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 5rem; /* Agar tidak ketutup navbar saat scroll */
+	}
+	::-webkit-scrollbar {
+		width: 8px;
+	}
+	::-webkit-scrollbar-track {
+		background: var(--color-cyber-base);
+	}
+	::-webkit-scrollbar-thumb {
+		background: var(--color-cyber-primary);
+		border-radius: 4px;
+	}
+}

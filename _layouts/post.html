@@ -1,0 +1,548 @@
+---
+layout: default
+---
+
+{% assign is_learning = false %} {% if page.collection == 'materi' or page.collection == 'latihan' %} {% assign is_learning = true %} {% assign current_sub = page.sub_kategori %} {% if page.collection
+== 'materi' %} {% assign series_posts = site.materi | where: "sub_kategori", current_sub | sort: "date" %} {% else %} {% assign series_posts = site.latihan | where: "sub_kategori", current_sub | sort:
+"date" %} {% endif %} {% assign prev_post = nil %} {% assign next_post = nil %} {% assign found_current = false %} {% for post in series_posts %} {% if found_current %} {% assign next_post = post %}
+{% break %} {% endif %} {% if post.url == page.url %} {% assign found_current = true %} {% else %} {% assign prev_post = post %} {% endif %} {% endfor %} {% endif %}
+<div id="lightbox-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+	<div class="absolute inset-0 bg-cyber-base/95 backdrop-blur-xl bg-grid cursor-pointer" onclick="closeLightbox()"></div>
+	<div class="relative z-10 max-w-7xl max-h-screen w-full flex flex-col items-center justify-center pointer-events-none">
+		<button onclick="closeLightbox()" class="absolute -top-10 right-0 pointer-events-auto text-slate-400 hover:text-cyber-primary transition-colors flex items-center gap-2 group">
+			<span class="text-xs font-mono group-hover:underline">[CLOSE_VIEW]</span>
+			<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+		</button>
+		<img id="lightbox-img" src="" alt="Evidence" class="pointer-events-auto max-h-[85vh] w-auto object-contain rounded border border-cyber-primary shadow-[0_0_50px_rgba(14,165,233,0.3)]" />
+		<div id="lightbox-caption" class="mt-4 px-4 py-2 bg-black/50 border-x border-cyber-primary/50 text-cyber-primary font-mono text-sm tracking-wider"></div>
+	</div>
+</div>
+
+<div class="max-w-7xl mx-auto relative px-4 sm:px-6 lg:px-8 py-8">
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+		<article class="lg:col-span-9 w-full min-w-0">
+			<div class="bg-white/60 dark:bg-slate-900/60 p-5 rounded-xl">
+				<header class="mb-8 border-b border-cyber-primary/30 pb-8">
+					<div class="flex flex-wrap items-center gap-2 text-sm text-cyber-primary mb-4 font-mono overflow-x-auto whitespace-nowrap">
+						<span class="opacity-50">root</span>
+
+						{% if is_learning %}
+						<span class="opacity-50">/</span>
+						<a href="{{ '/' | append: page.collection | relative_url }}" class="font-bold hover:text-cyber-glow underline-offset-4">{{ page.collection | upcase }}</a>
+						<span class="opacity-50">/</span>
+						<span class="font-bold text-cyber-glow decoration-cyber-primary/50 underline-offset-4">{{ page.sub_kategori | upcase }}</span>
+						{% else %} {% for cat in page.categories %}
+						<span class="opacity-50">/</span>
+						<a href="{{ '/category/' | append: cat | downcase | relative_url }}" class="font-bold hover:text-cyber-glow hover:underline decoration-cyber-primary/50 underline-offset-4"
+							>{{ cat | upcase }}</a
+						>
+						{% endfor %} {% endif %}
+
+						<span class="mx-2 opacity-30">|</span>
+						<time datetime="{{ page.date | date_to_xmlschema }}" class="text-slate-500"> {{ page.date | date: "%Y-%m-%d" }} </time>
+					</div>
+
+					<h1 class="text-3xl md:text-5xl font-bold mb-6 text-slate-900 dark:text-white leading-tight font-mono">{{ page.title }}</h1>
+
+					{% unless is_learning %} {% if page.tags.size > 0 %}
+					<div class="flex flex-wrap gap-2 mb-6">
+						{% for tag in page.tags %}
+						<a
+							href="{{ '/tag/' | append: tag | downcase | relative_url }}"
+							class="inline-flex items-center px-2 py-1 text-xs font-mono text-cyber-primary border border-cyber-primary/40 rounded bg-cyber-primary/5 hover:bg-cyber-primary/20 transition-all cursor-pointer group"
+						>
+							<span class="mr-1 opacity-50 group-hover:text-cyber-glow">#</span>{{ tag }}
+						</a>
+						{% endfor %}
+					</div>
+					{% endif %} {% endunless %} {% if page.image %}
+					<figure class="relative w-full mt-6 mb-6 rounded-lg overflow-hidden border border-cyber-primary/50 shadow-neon-sm group">
+						<div class="img-skeleton absolute inset-0 z-0 bg-slate-800 animate-pulse"></div>
+						<img
+							src="{{ page.image | relative_url }}"
+							alt="{{ page.title }}"
+							onload="this.previousElementSibling.style.display='none'; this.classList.remove('opacity-0')"
+							class="relative z-10 w-full h-64 md:h-[400px] object-cover opacity-0 transition-opacity duration-700 cursor-zoom-in"
+							onclick="openLightbox(this.src, '{{ page.title | escape }}')"
+						/>
+						<div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-cyber-primary z-20 pointer-events-none"></div>
+						<div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-cyber-primary z-20 pointer-events-none"></div>
+					</figure>
+					{% endif %}
+				</header>
+
+				<div class="lg:hidden mb-8 p-4 border border-cyber-primary/30 rounded bg-cyber-primary/5 hidden" id="toc-mobile">
+					<h4 class="text-sm font-bold text-cyber-primary mb-2 border-b border-cyber-primary/20 pb-1 font-mono">// INDEX_CONTENT</h4>
+					<nav id="toc-list-mobile" class="text-sm font-mono text-slate-600 dark:text-slate-400"></nav>
+				</div>
+
+				<div id="post-content" class="prose prose-slate dark:prose-invert prose-lg prose-headings:font-mono prose-a:text-cyber-primary hover:prose-a:text-cyber-glow max-w-none relative">
+					{{ content }}
+				</div>
+
+				<div class="mt-12 py-6 border-y border-slate-200 dark:border-slate-800">
+					<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+						<div class="flex items-center gap-2">
+							<span class="relative flex h-3 w-3">
+								<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyber-primary opacity-75"></span>
+								<span class="relative inline-flex rounded-full h-3 w-3 bg-cyber-primary"></span>
+							</span>
+							<span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-widest"> BROADCAST_INTEL // </span>
+						</div>
+
+						<div class="flex flex-wrap gap-2">
+							<a
+								href="https://www.facebook.com/sharer/sharer.php?u={{ page.url | absolute_url }}"
+								target="_blank"
+								title="Share to Facebook"
+								class="p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0d1117] text-slate-500 hover:text-[#1877f2] hover:border-[#1877f2] dark:hover:border-[#1877f2] dark:hover:text-[#1877f2] transition-all duration-300 group"
+							>
+								<svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+									<path
+										d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.791-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+									/>
+								</svg>
+							</a>
+
+							<a
+								href="https://twitter.com/intent/tweet?text={{ page.title | url_encode }}&url={{ page.url | absolute_url }}"
+								target="_blank"
+								title="Share to X"
+								class="p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0d1117] text-slate-500 hover:text-black dark:hover:text-white hover:border-black dark:hover:border-white transition-all duration-300 group"
+							>
+								<svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+									<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+								</svg>
+							</a>
+
+							<a
+								href="https://www.linkedin.com/shareArticle?mini=true&url={{ page.url | absolute_url }}&title={{ page.title | url_encode }}"
+								target="_blank"
+								title="Share to LinkedIn"
+								class="p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0d1117] text-slate-500 hover:text-[#0077b5] hover:border-[#0077b5] dark:hover:border-[#0077b5] dark:hover:text-[#0077b5] transition-all duration-300 group"
+							>
+								<svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+									<path
+										d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+									/>
+								</svg>
+							</a>
+
+							<a
+								href="https://api.whatsapp.com/send?text={{ page.title | url_encode }}%20{{ page.url | absolute_url }}"
+								target="_blank"
+								title="Share to WhatsApp"
+								class="p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0d1117] text-slate-500 hover:text-[#25D366] hover:border-[#25D366] dark:hover:border-[#25D366] dark:hover:text-[#25D366] transition-all duration-300 group"
+							>
+								<svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+									<path
+										d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
+									/>
+								</svg>
+							</a>
+
+							<button
+								onclick="copyCurrentUrl()"
+								title="Copy Link"
+								class="p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0d1117] text-slate-500 hover:text-cyber-primary hover:border-cyber-primary dark:hover:border-cyber-primary dark:hover:text-cyber-primary transition-all duration-300 group relative"
+							>
+								<svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+									></path>
+								</svg>
+								<span id="copy-tooltip" class="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-cyber-primary text-black text-[10px] font-bold rounded opacity-0 transition-opacity"
+									>COPIED!</span
+								>
+							</button>
+						</div>
+					</div>
+
+					{% if is_learning and series_posts.size > 1 %}
+					<div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
+						{% if prev_post %}
+						<a
+							href="{{ prev_post.url | relative_url }}"
+							class="group relative flex items-center p-3 sm:p-5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0d1117] hover:border-cyber-primary dark:hover:border-cyber-primary hover:shadow-[0_0_15px_rgba(14,165,233,0.15)] transition-all duration-300"
+						>
+							<div
+								class="mr-3 sm:mr-4 p-2 sm:p-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 group-hover:bg-cyber-primary group-hover:text-black transition-all group-hover:-translate-x-1 flex-shrink-0"
+							>
+								<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+								</svg>
+							</div>
+
+							<div class="flex-1 min-w-0">
+								<span class="block text-[10px] font-bold font-mono text-slate-400 group-hover:text-cyber-primary tracking-widest mb-0.5"> // PREV </span>
+								<span class="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white truncate"> {{ prev_post.title }} </span>
+							</div>
+						</a>
+						{% else %}
+						<div class="flex items-center p-3 sm:p-5 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 opacity-40 cursor-not-allowed select-none">
+							<div class="mr-3 sm:mr-4 p-2 sm:p-3 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 flex-shrink-0">
+								<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+								</svg>
+							</div>
+							<div>
+								<span class="block text-[10px] font-bold font-mono text-slate-500 tracking-widest mb-0.5">// START</span>
+								<span class="block text-sm sm:text-base font-bold text-slate-500">Awal Materi</span>
+							</div>
+						</div>
+						{% endif %} {% if next_post %}
+						<a
+							href="{{ next_post.url | relative_url }}"
+							class="group relative flex flex-row-reverse items-center p-3 sm:p-5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0d1117] hover:border-cyber-primary dark:hover:border-cyber-primary hover:shadow-[0_0_15px_rgba(14,165,233,0.15)] transition-all duration-300 text-right"
+						>
+							<div
+								class="ml-3 sm:ml-4 p-2 sm:p-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 group-hover:bg-cyber-primary group-hover:text-black transition-all group-hover:translate-x-1 flex-shrink-0"
+							>
+								<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+								</svg>
+							</div>
+
+							<div class="flex-1 min-w-0">
+								<span class="block text-[10px] font-bold font-mono text-slate-400 group-hover:text-cyber-primary tracking-widest mb-0.5"> NEXT // </span>
+								<span class="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white truncate"> {{ next_post.title }} </span>
+							</div>
+						</a>
+						{% else %}
+						<div class="flex flex-row-reverse items-center p-3 sm:p-5 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 opacity-40 cursor-not-allowed select-none text-right">
+							<div class="ml-3 sm:ml-4 p-2 sm:p-3 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 flex-shrink-0">
+								<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+								</svg>
+							</div>
+							<div>
+								<span class="block text-[10px] font-bold font-mono text-slate-500 tracking-widest mb-0.5">COMPLETE //</span>
+								<span class="block text-sm sm:text-base font-bold text-slate-500">Selesai</span>
+							</div>
+						</div>
+						{% endif %}
+					</div>
+					{% endif %}
+				</div>
+			</div>
+			<div class="mt-16 mb-8 p-6 border border-cyber-primary/40 rounded-lg bg-white dark:bg-black/40 flex flex-col md:flex-row items-center gap-6 relative overflow-hidden group">
+				<div class="absolute top-0 right-0 p-2 opacity-20 text-[10px] font-mono text-cyber-primary">USER_ID: 001</div>
+				<div class="relative flex-shrink-0 glitch-auto">
+					<div class="w-20 h-20 md:w-24 md:h-24 rounded-full p-1 border-2 border-cyber-primary shadow-[0_0_15px_theme('colors.cyber.primary')] bg-white dark:bg-black overflow-hidden">
+						<img src="https://github.com/makloheker.png" alt="Angga Saputra" class="w-full h-full rounded-full object-cover" />
+					</div>
+					<div class="absolute bottom-3 right-0 bg-cyber-primary text-black rounded-full p-0.5 border border-black shadow-[0_0_10px_theme('colors.cyber.primary')]" title="Verified">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+					</div>
+				</div>
+				<div class="text-center md:text-left z-10 w-full">
+					<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+						<div>
+							<h3 class="text-xl font-bold font-mono text-slate-900 dark:text-white flex items-center justify-center md:justify-start gap-2">
+								ANGGA SAPUTRA
+								<span class="px-2 py-0.5 rounded text-[10px] bg-cyber-primary text-black font-bold tracking-wider">ROOT_ADMIN</span>
+							</h3>
+							<p class="text-xs font-mono text-cyber-primary mb-2">@makloheker // SYSTEM_ARCHITECT</p>
+						</div>
+						<a
+							href="{{ '/about/' | relative_url }}"
+							class="inline-flex items-center px-4 py-2 text-xs font-bold border border-cyber-primary text-cyber-primary hover:bg-cyber-primary hover:text-white transition-all rounded shadow-neon-sm font-mono group"
+						>
+							VIEW_DOSSIER
+							<svg class="w-3 h-3 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+							</svg>
+						</a>
+					</div>
+					<div class="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm font-mono mt-4 pt-4 border-t border-slate-200 dark:border-slate-800/50">
+						<a href="https://github.com/makloheker" target="_blank" class="text-slate-500 hover:text-cyber-primary transition-colors"
+							><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+								<path
+									d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+								/></svg
+						></a>
+						<a href="https://www.linkedin.com/in/anggaphtml/" target="_blank" class="text-slate-500 hover:text-[#0077b5] transition-colors"
+							><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+								<path
+									d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+								/></svg
+						></a>
+						<a href="https://facebook.com/angga.phtml/" target="_blank" class="text-slate-500 hover:text-[#0077b5] transition-colors"
+							><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+								<path
+									d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.791-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+								/></svg
+						></a>
+						<a href="https://www.instagram.com/angga.phtml/" target="_blank" class="text-slate-500 hover:text-[#0077b5] transition-colors"
+							><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+								<path
+									d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"
+								/></svg
+						></a>
+					</div>
+				</div>
+			</div>
+
+			{% include comments.html %}
+		</article>
+
+		<aside class="hidden lg:block lg:col-span-3 pl-8 relative">
+			<div class="sticky top-24 transition-all duration-300 space-y-12">
+				{% if is_learning %}
+				<div>
+					<div class="flex items-center gap-2 mb-4 border-b border-slate-200 dark:border-slate-800 pb-2">
+						<span class="w-2 h-2 bg-cyber-primary rounded-full animate-pulse"></span>
+						<h3 class="font-mono font-bold text-slate-700 dark:text-slate-300 text-xs tracking-widest">SERIES: {{ page.sub_kategori | upcase }}</h3>
+					</div>
+
+					<div class="max-h-[70vh] overflow-y-auto custom-scrollbar border border-slate-200 dark:border-slate-800 rounded bg-white dark:bg-[#0d1117]">
+						<ul class="divide-y divide-slate-100 dark:divide-slate-800/50">
+							{% for item in series_posts %}
+							<li>
+								{% if item.url == page.url %}
+								<div class="block p-3 border-l-4 border-cyber-primary bg-cyber-primary/5">
+									<span class="text-[10px] font-mono text-cyber-primary block mb-0.5">CURRENT</span>
+									<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight block">{{ item.title }}</span>
+								</div>
+								{% else %}
+								<a
+									href="{{ item.url | relative_url }}"
+									class="block p-3 border-l-4 border-transparent hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all group"
+								>
+									<span class="text-[10px] font-mono text-slate-400 group-hover:text-slate-500 block mb-0.5">PART {{ forloop.index }}</span>
+									<span class="text-sm font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200 leading-tight block">{{ item.title }}</span>
+								</a>
+								{% endif %}
+							</li>
+							{% endfor %}
+						</ul>
+					</div>
+				</div>
+
+				{% else %}
+				<div>
+					<div class="flex items-center gap-2 mb-4">
+						<span class="w-2 h-2 bg-cyber-primary rounded-full animate-pulse"></span>
+						<h3 class="font-mono font-bold text-slate-400 text-xs tracking-widest">SYSTEM_NAVIGATION</h3>
+					</div>
+					<div class="border-l-2 border-slate-200 dark:border-slate-800 pl-4 py-2" id="sidebar-toc"></div>
+				</div>
+
+				<div>
+					<div class="flex items-center gap-2 mb-4 border-b border-slate-200 dark:border-slate-800 pb-2">
+						<svg class="w-4 h-4 text-cyber-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+						</svg>
+						<h3 class="font-mono font-bold text-slate-700 dark:text-slate-300 text-xs tracking-widest">LATEST_LOGS</h3>
+					</div>
+					<ul class="space-y-3 font-mono text-sm">
+						{% for post in site.posts limit:5 %}
+						<li>
+							<a href="{{ post.url | relative_url }}" class="group block">
+								<span class="block text-slate-600 dark:text-slate-400 group-hover:text-cyber-primary transition-colors line-clamp-2"> > {{ post.title }} </span>
+								<span class="text-[10px] text-slate-400 dark:text-slate-600"> {{ post.date | date: "%Y-%m-%d" }} </span>
+							</a>
+						</li>
+						{% endfor %}
+					</ul>
+				</div>
+
+				<div>
+					<div class="flex items-center gap-2 mb-4 border-b border-slate-200 dark:border-slate-800 pb-2">
+						<svg class="w-4 h-4 text-cyber-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+							></path>
+						</svg>
+						<h3 class="font-mono font-bold text-slate-700 dark:text-slate-300 text-xs tracking-widest">TAG_DATABASE</h3>
+					</div>
+					<div class="flex flex-wrap gap-2">
+						{% for tag in site.tags %}
+						<a
+							href="{{ '/tag/' | append: tag[0] | downcase | relative_url }}"
+							class="text-[10px] font-mono px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-cyber-primary dark:hover:border-cyber-primary hover:text-cyber-primary transition-all"
+						>
+							#{{ tag[0] | downcase }} [{{ tag[1].size }}]
+						</a>
+						{% endfor %}
+					</div>
+				</div>
+				{% endif %}
+			</div>
+		</aside>
+	</div>
+</div>
+
+<style>
+	/* Style tambahan untuk scrollbar playlist */
+	.custom-scrollbar::-webkit-scrollbar {
+		width: 4px;
+	}
+	.custom-scrollbar::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	.custom-scrollbar::-webkit-scrollbar-thumb {
+		background-color: #475569;
+		border-radius: 4px;
+	}
+</style>
+
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+		// --- 1. SETUP GAMBAR (SKELETON & LIGHTBOX) ---
+		const contentImages = document.querySelectorAll("#post-content img");
+		contentImages.forEach((img) => {
+			const wrapper = document.createElement("div");
+			wrapper.className = "relative w-full flex justify-center my-8 rounded-lg overflow-hidden bg-slate-900 min-h-[200px] img-skeleton";
+			img.parentNode.insertBefore(wrapper, img);
+			wrapper.appendChild(img);
+
+			img.style.opacity = "0";
+			img.style.transition = "opacity 0.5s ease-in-out";
+			img.style.cursor = "zoom-in";
+
+			if (img.complete) {
+				imageLoaded(img, wrapper);
+			} else {
+				img.onload = () => imageLoaded(img, wrapper);
+			}
+
+			img.addEventListener("click", function () {
+				openLightbox(this.src, this.alt);
+			});
+		});
+
+		function imageLoaded(img, wrapper) {
+			img.style.opacity = "1";
+			wrapper.classList.remove("img-skeleton");
+			wrapper.style.backgroundColor = "transparent";
+			wrapper.style.minHeight = "auto";
+		}
+
+		// --- 2. SETUP TOC (AUTO GENERATE + SCROLL SPY) ---
+		// Kita tetap jalankan TOC untuk semua, tapi hanya akan muncul jika container #sidebar-toc ada (yaitu di Blog Mode)
+		const postContent = document.getElementById("post-content");
+		const headers = postContent.querySelectorAll("h2, h3");
+
+		const tocMobile = document.getElementById("toc-mobile");
+		const listMobile = document.getElementById("toc-list-mobile");
+		const tocSidebar = document.getElementById("sidebar-toc");
+
+		if (headers.length >= 2) {
+			function createTocList() {
+				const ul = document.createElement("ul");
+				ul.className = "space-y-3 list-none";
+
+				headers.forEach((header, index) => {
+					if (!header.id) header.id = "section-" + index;
+
+					const li = document.createElement("li");
+					const a = document.createElement("a");
+					a.href = "#" + header.id;
+					a.textContent = header.textContent;
+					a.className = "block text-sm text-slate-500 dark:text-slate-400 hover:text-cyber-primary transition-colors no-underline toc-link";
+					a.dataset.target = header.id;
+
+					if (header.tagName === "H3") {
+						li.className = "ml-4";
+						a.className += " text-xs opacity-80";
+					} else {
+						a.className += " font-bold";
+					}
+
+					li.appendChild(a);
+					ul.appendChild(li);
+				});
+				return ul;
+			}
+
+			// Mobile TOC (Selalu ada jika header cukup)
+			if (tocMobile && listMobile) {
+				tocMobile.classList.remove("hidden");
+				tocMobile.classList.add("block");
+				listMobile.appendChild(createTocList().cloneNode(true));
+			}
+
+			// Desktop Sidebar TOC (Hanya muncul jika elemennya ada - Blog Mode)
+			if (tocSidebar) {
+				tocSidebar.appendChild(createTocList());
+			}
+
+			// --- 3. SCROLL SPY ---
+			const observerOptions = {
+				root: null,
+				rootMargin: "0px 0px -80% 0px",
+				threshold: 0,
+			};
+
+			const observer = new IntersectionObserver((entries) => {
+				entries.forEach((entry) => {
+					if (entry.isIntersecting) {
+						document.querySelectorAll(".toc-link").forEach((link) => {
+							link.classList.remove("text-cyber-primary", "translate-x-1");
+							link.classList.add("text-slate-500", "dark:text-slate-400");
+						});
+
+						const activeLink = document.querySelector(`.toc-link[data-target="${entry.target.id}"]`);
+						if (activeLink) {
+							activeLink.classList.remove("text-slate-500", "dark:text-slate-400");
+							activeLink.classList.add("text-cyber-primary", "translate-x-1");
+						}
+					}
+				});
+			}, observerOptions);
+
+			headers.forEach((header) => observer.observe(header));
+		}
+	});
+
+	// --- LIGHTBOX FUNCTIONS ---
+	const lightbox = document.getElementById("lightbox-modal");
+	const lightboxImg = document.getElementById("lightbox-img");
+	const lightboxCaption = document.getElementById("lightbox-caption");
+
+	function openLightbox(src, alt) {
+		lightboxImg.src = src;
+		lightboxCaption.textContent = alt || "IMAGE_EVIDENCE";
+		lightbox.classList.remove("hidden");
+		lightbox.classList.add("flex");
+		setTimeout(() => {
+			lightbox.classList.remove("opacity-0");
+		}, 10);
+		document.body.style.overflow = "hidden";
+	}
+
+	function closeLightbox() {
+		lightbox.classList.add("opacity-0");
+		setTimeout(() => {
+			lightbox.classList.add("hidden");
+			lightbox.classList.remove("flex");
+			lightboxImg.src = "";
+		}, 300);
+		document.body.style.overflow = "auto";
+	}
+
+	document.addEventListener("keydown", function (e) {
+		if (e.key === "Escape" && !lightbox.classList.contains("hidden")) {
+			closeLightbox();
+		}
+	});
+</script>
+<script>
+	// --- FUNGSI COPY URL ---
+	function copyCurrentUrl() {
+		navigator.clipboard.writeText(window.location.href).then(() => {
+			const tooltip = document.getElementById("copy-tooltip");
+			tooltip.classList.remove("opacity-0");
+			setTimeout(() => {
+				tooltip.classList.add("opacity-0");
+			}, 2000);
+		});
+	}
+</script>

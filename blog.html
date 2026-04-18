@@ -1,0 +1,27 @@
+---
+layout: default
+title: Blog Index
+---
+
+<div class="max-w-7xl mx-auto px-4 py-20">
+	<h1 class="text-4xl font-bold text-white mb-2 text-center">Transmission Logs</h1>
+	<p class="text-gray-500 text-center mb-12 font-mono">Archive of all security bulletins.</p>
+
+	<div class="space-y-6 max-w-4xl mx-auto">
+		{% for post in site.posts %}
+		<div class="flex flex-col md:flex-row gap-6 bg-slate-900/30 border border-green-900/30 p-6 rounded hover:border-green-500/50 transition" data-aos="fade-left">
+			<div class="md:w-32 flex-shrink-0">
+				<span class="text-green-500 font-mono text-sm block border-b border-green-500/20 pb-1">{{ post.date | date: "%b %d" }}</span>
+				<span class="text-gray-600 text-xs">{{ post.date | date: "%Y" }}</span>
+			</div>
+			<div>
+				<h2 class="text-2xl font-bold text-white mb-2">
+					<a href="{{ post.url | relative_url }}" class="hover:text-cyan-400 transition">{{ post.title }}</a>
+				</h2>
+				<p class="text-gray-400 mb-4">{{ post.excerpt | strip_html | truncatewords: 30 }}</p>
+				<a href="{{ post.url | relative_url }}" class="inline-block bg-green-900/20 text-green-400 px-4 py-1 rounded text-sm hover:bg-green-500 hover:text-black transition">Access File</a>
+			</div>
+		</div>
+		{% endfor %}
+	</div>
+</div>
